@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>MLB Live Box</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+      text-align: center;
+      padding: 30px;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      max-width: 300px;
+      margin: auto;
+    }
+    h2 {
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>⚾ MLB Live</h2>
+    <div>投手：<span id="pitcher">載入中…</span></div>
+    <div>打者：<span id="batter">載入中…</span></div>
+    <div>好球數：<span id="balls">-</span></div>
+    <div>壞球數：<span id="strikes">-</span></div>
+    <div>出局數：<span id="outs">-</span></div>
+  </div>
+
+  <script>
+    const gamePk = 813039; // ⚠️ 這是你的比賽編號，要改成目前比賽
+    const apiUrl = `https://statsapi.mlb.com/api/v1/game/${gamePk}/feed/live`;
+
+    async function updateData() {
+      try {
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+
+        const play = data.liveData?.plays?.currentPlay;
+        const matchup = play?.matchup;
+        const count = play?.count;
+
+        document.getElementById('pitcher').textContent = matchup?.pitcher?.fullName || '-';
+        document.getElementById('batter').textContent = matchup?.batter?.fullName || '-';
+        document.getElementById('balls').textContent = count?.balls ?? '-';
+        document.getElementById('strikes').textContent = count?.strikes ?? '-';
+        document.getElementById('outs').textContent = count?.outs ?? '-';
+      } catch (err) {
+        console.error('讀取錯誤', err);
+      }
+    }
+
+    updateData();
+    setInterval(updateData, 5000); // 每 5 秒更新一次
+  </script>
+</body>
+</html>
